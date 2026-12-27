@@ -41,6 +41,7 @@ async def async_setup_entry(
     async_add_entities([
         OuraRestModeBinarySensor(coordinator),
         OuraRingChargingBinarySensor(coordinator),
+        OuraRingInChargerBinarySensor(coordinator),
     ])
 
 
@@ -124,4 +125,39 @@ class OuraRingChargingBinarySensor(CoordinatorEntity[OuraDataUpdateCoordinator],
             self.coordinator.data is not None
             and "ring_battery_charging" in self.coordinator.data
             and self.coordinator.data["ring_battery_charging"] is not None
+        )
+
+
+class OuraRingInChargerBinarySensor(CoordinatorEntity[OuraDataUpdateCoordinator], BinarySensorEntity):
+    """Representation of the Oura Ring in-charger binary sensor."""
+
+    _attr_attribution = ATTRIBUTION
+    _attr_has_entity_name = True
+    _attr_icon = "mdi:battery-charging-wireless"
+    _attr_translation_key = "ring_in_charger"
+
+    def __init__(self, coordinator: OuraDataUpdateCoordinator) -> None:
+        """Initialize the ring in-charger binary sensor."""
+        super().__init__(coordinator)
+        self._attr_unique_id = f"{coordinator.entry.entry_id}_ring_in_charger"
+
+    @property
+    def device_info(self) -> DeviceInfo:
+        """Return device information about this Oura Ring."""
+        return _oura_device_info(self.coordinator)
+
+    @property
+    def is_on(self) -> bool | None:
+        """Return true if the ring is sitting in its charger."""
+        if not self.coordinator.data:
+            return None
+        return self.coordinator.data.get("ring_in_charger")
+
+    @property
+    def available(self) -> bool:
+        """Return if entity is available."""
+        return (
+            self.coordinator.data is not None
+            and "ring_in_charger" in self.coordinator.data
+            and self.coordinator.data["ring_in_charger"] is not None
         )

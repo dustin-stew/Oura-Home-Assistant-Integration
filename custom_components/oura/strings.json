@@ -49,7 +49,8 @@
     },
     "binary_sensor": {
       "rest_mode": {"name": "Rest mode"},
-      "ring_charging": {"name": "Ring charging"}
+      "ring_charging": {"name": "Ring charging"},
+      "ring_in_charger": {"name": "Ring in charger"}
     },
     "sensor": {
       "sleep_score": {"name": "Sleep score"},
