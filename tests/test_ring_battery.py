@@ -577,3 +577,46 @@ class TestDeviceInfoEnrichment:
         sensor = self._make_sensor_entity(None)
         info = sensor.device_info
         assert info["model"] == "Oura Ring"
+
+
+class TestRingInCharger:
+    """The in_charger flag is exposed separately from charging."""
+
+    @staticmethod
+    def _process(sample):
+        coordinator = OuraDataUpdateCoordinator.__new__(OuraDataUpdateCoordinator)
+        processed = {}
+        coordinator._process_ring_battery_level({"ring_battery_level": {"data": [sample]}}, processed)
+        return processed
+
+    def test_full_ring_in_charger_is_not_charging(self):
+        processed = self._process(
+            {"timestamp": "2024-01-15T08:00:00+00:00", "level": 100, "charging": False, "in_charger": True}
+        )
+        assert processed["ring_battery_charging"] is False
+        assert processed["ring_in_charger"] is True
+
+    def test_off_charger(self):
+        processed = self._process(
+            {"timestamp": "2024-01-15T08:00:00+00:00", "level": 60, "charging": False, "in_charger": False}
+        )
+        assert processed["ring_in_charger"] is False
+
+    def test_missing_flag_is_unknown(self):
+        processed = self._process({"timestamp": "2024-01-15T08:00:00+00:00", "level": 60})
+        assert processed["ring_in_charger"] is None
+
+    def test_binary_sensor_reads_flag(self):
+        from unittest.mock import MagicMock
+
+        from custom_components.oura.binary_sensor import OuraRingInChargerBinarySensor
+
+        coordinator = MagicMock()
+        coordinator.entry.entry_id = "abc"
+        coordinator.data = {"ring_in_charger": True}
+        sensor = OuraRingInChargerBinarySensor(coordinator)
+        assert sensor.is_on is True
+        assert sensor.available is True
+        assert sensor.unique_id == "abc_ring_in_charger"
+        coordinator.data = {"ring_in_charger": None}
+        assert sensor.available is False

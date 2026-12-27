@@ -910,6 +910,10 @@ class OuraDataUpdateCoordinator(DataUpdateCoordinator[dict[str, Any]]):
                 processed["ring_last_sync"] = self._parse_iso_datetime(latest.get("timestamp"))
                 charging = latest.get("charging")
                 processed["ring_battery_charging"] = bool(charging) if charging is not None else None
+                # Sitting in the charger, whether or not it is still drawing current
+                # (a full ring stops charging but stays in the charger).
+                in_charger = latest.get("in_charger")
+                processed["ring_in_charger"] = bool(in_charger) if in_charger is not None else None
 
     def _process_ring_configuration(self, data: dict[str, Any], processed: dict[str, Any]) -> None:
         """Process ring configuration for device info enrichment."""
