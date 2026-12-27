@@ -620,3 +620,31 @@ class TestRingInCharger:
         assert sensor.unique_id == "abc_ring_in_charger"
         coordinator.data = {"ring_in_charger": None}
         assert sensor.available is False
+
+
+class TestWearStatus:
+    """Wear status derived from the newest daily_activity record's class_5_min."""
+
+    @staticmethod
+    def _process(classes):
+        coordinator = OuraDataUpdateCoordinator.__new__(OuraDataUpdateCoordinator)
+        processed = {}
+        data = {"activity": {"data": [{"day": "2026-12-27", "timestamp": "2026-12-27T04:00:00-08:00",
+                                        "class_5_min": classes, "non_wear_time": 0}]}}
+        coordinator._process_activity(data, processed)
+        return processed
+
+    def test_worn_at_last_block(self):
+        processed = self._process("1123")
+        assert processed["not_worn_minutes"] == 0
+        assert processed["wear_checked_until"] == datetime.fromisoformat("2026-12-27T04:20:00-08:00")
+
+    def test_trailing_non_wear_blocks(self):
+        processed = self._process("1120200")
+        assert processed["not_worn_minutes"] == 10
+        assert processed["wear_checked_until"] == datetime.fromisoformat("2026-12-27T04:35:00-08:00")
+
+    def test_no_blocks_yet(self):
+        processed = self._process("")
+        assert "not_worn_minutes" not in processed
+        assert "wear_checked_until" not in processed

@@ -196,6 +196,8 @@ SENSOR_TYPES: Final = {
 
     # Ring battery sensor
     "ring_battery_level": {"name": "Ring Battery Level", "icon": "mdi:battery", "unit": "%", "device_class": "battery", "state_class": "measurement", "entity_category": EntityCategory.DIAGNOSTIC, "data_category": "ring_battery_level"},
+    "wear_checked_until": {"name": "Wear Data Reaches", "icon": "mdi:clock-check-outline", "unit": None, "device_class": "timestamp", "state_class": None, "entity_category": EntityCategory.DIAGNOSTIC, "data_category": "activity"},
+    "not_worn_minutes": {"name": "Ring Off For", "icon": "mdi:watch-vibrate-off", "unit": UnitOfTime.MINUTES, "device_class": "duration", "state_class": "measurement", "entity_category": EntityCategory.DIAGNOSTIC, "data_category": "activity"},
     "ring_last_sync": {"name": "Ring Last Sync", "icon": "mdi:cloud-sync", "unit": None, "device_class": "timestamp", "state_class": None, "entity_category": EntityCategory.DIAGNOSTIC, "data_category": "ring_battery_level"},
 }
 
