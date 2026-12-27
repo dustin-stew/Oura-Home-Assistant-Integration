@@ -603,6 +603,15 @@ class OuraDataUpdateCoordinator(DataUpdateCoordinator[dict[str, Any]]):
                     processed["inactivity_alerts"] = inactivity_alerts
                 if (t := latest_activity.get("non_wear_time")) is not None:
                     processed["non_wear_time"] = t / 60
+                # class_5_min marks each 5-minute block since the record's start;
+                # "0" is non-wear. The end of the last block is how far Oura's
+                # wear data reaches, and the trailing run of "0" blocks is how
+                # long the ring had been off at that point.
+                classes = latest_activity.get("class_5_min") or ""
+                start = self._parse_iso_datetime(latest_activity.get("timestamp"))
+                if classes and start is not None:
+                    processed["wear_checked_until"] = start + timedelta(minutes=5 * len(classes))
+                    processed["not_worn_minutes"] = 5 * (len(classes) - len(classes.rstrip("0")))
                 if (t := latest_activity.get("resting_time")) is not None:
                     processed["resting_time"] = t / 60
                 if (t := latest_activity.get("sedentary_time")) is not None:
